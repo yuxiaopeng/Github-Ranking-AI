@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from datetime import datetime
+from datetime import datetime, timezone
 import os
 import sys
 import pandas as pd
@@ -138,7 +138,7 @@ class WriteFile(object):
     @staticmethod
     def write_head_contents():
         # write the head and contents of README.md
-        write_time = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+        write_time = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         head_contents = inspect.cleandoc("""[Github Ranking AI](./README.md)
             ==========
 
@@ -179,12 +179,10 @@ class WriteFile(object):
 
     def save_to_csv(self):
         # save top100 repos info to csv file in Data/github-ranking-year-month-day.md
-        df_all = pd.DataFrame(columns=self.col)
-        for repo in self.repo_list:
-            df_repos = self.repo_to_df(repos=repo["data"], item=repo["item"])
-            df_all = df_all._append(df_repos, ignore_index=True)
+        dfs = [self.repo_to_df(repos=repo["data"], item=repo["item"]) for repo in self.repo_list]
+        df_all = pd.concat(dfs, ignore_index=True) if dfs else pd.DataFrame(columns=self.col)
 
-        save_date = datetime.utcnow().strftime("%Y-%m-%d")
+        save_date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         os.makedirs('../Data', exist_ok=True)
         df_all.to_csv('../Data/github-ranking-' + save_date + '.csv', index=False, encoding='utf-8')
         print('Save data to Data/github-ranking-' + save_date + '.csv')
