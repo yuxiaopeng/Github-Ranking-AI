@@ -7,6 +7,7 @@ on:
     branches: [ main ]
   schedule:
     - cron: '5 3 * * *'
+  workflow_dispatch:
 
 jobs:
   build:
@@ -18,11 +19,11 @@ jobs:
       packages: read   # 允许读取包
 
     steps:
-    - uses: actions/checkout@v3
-    - name: Set up Python 3.9
-      uses: actions/setup-python@v3
+    - uses: actions/checkout@v7
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v7
       with:
-        python-version: 3.9
+        python-version: '3.12'
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
@@ -42,6 +43,8 @@ jobs:
         git config --global user.email uxiaopeng@gmail.com
         git config --global user.name yuxiaopeng
         git add .
-        git commit -m"action:`date`"
-        git push
+        if ! git diff --cached --quiet; then
+          git commit -m"action:`date`"
+          git push
+        fi
         echo "commit&push end" >> ranking.log
